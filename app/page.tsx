@@ -23,13 +23,12 @@ export default function Page() {
     if (!inputValue.trim()) return;
 
     const userMessage = inputValue;
+    setInputValue('');
 
     await sendMessage({
       role: 'user',
       content: userMessage,
     });
-
-    setInputValue('');
   };
 
   return (

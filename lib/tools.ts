@@ -76,7 +76,7 @@ export const searchTool = tool({
 
 			const result = data.web?.results?.map((r: { title: string, url: Url, description: string }) =>
 				`Title: ${r.title}\nURL: ${r.url}\nDescription: ${r.description}`
-			).join('\n---\n');
+			).join('   \n');
 
 			return result || "No results found.";
 		} catch (e) {
