@@ -52,7 +52,7 @@ export const searchTool = tool({
 	parameters: searchSchema,
 	// @ts-expect-error - ai library expects execute function signature without explicit typing
 	execute: async ({ query }) => {
-		console.log(`Searching: ${query}`);
+		console.log(`Tools Searching: ${query}`);
 		const apiKey = process.env.BRAVE_API_KEY;
 
 		if (!apiKey) {

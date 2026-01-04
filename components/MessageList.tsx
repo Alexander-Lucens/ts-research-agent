@@ -15,65 +15,57 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
 
   return (
     <div className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 space-y-8 pb-32">
-
+      
       {messages.length === 0 && (
-        <div className="flex flex-col items-center justify-center min-h-[50vh] text-center space-y-4 opacity-50">
-          <div className="w-16 h-16 bg-gray-100 dark:bg-[#161b22] rounded-2xl flex items-center justify-center border border-gray-200 dark:border-[#30363d]">
-            <span className="text-3xl">🕵️‍♂️</span>
-          </div>
-          <p className="text-gray-500 dark:text-gray-400 font-mono text-sm">
-            Ready to research. Waiting for instructions...
-          </p>
+        <div className="flex flex-col items-center justify-center min-h-[50vh] text-center opacity-50">
+          <p>Ready to research.</p>
         </div>
       )}
 
       {messages.map((m) => (
         <div key={m.id} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-          
-          <span className="text-[10px] font-mono text-gray-400 mb-2 px-1">
-            {m.role === 'user' ? 'YOU' : 'AGENT'}
-          </span>
-
-          <div className={`relative max-w-[90%] rounded-2xl p-4 shadow-sm border ${
-            m.role === 'user' 
-              ? 'bg-blue-600 text-white border-blue-500' 
-              : 'bg-white dark:bg-[#161b22] dark:text-gray-200 border-gray-200 dark:border-[#30363d]'
+          <div className={`relative max-w-[90%] rounded-2xl p-4 border ${
+            m.role === 'user' ? 'bg-blue-600 text-white' : 'bg-white border-gray-200 text-gray-800'
           }`}>
             
-            {m.toolInvocations && m.toolInvocations.length > 0 && (
-              <div className="mb-4 space-y-2">
-                {m.toolInvocations.map((tool) => {
-                  const isDone = 'result' in tool;
-                  const toolName = tool.toolName === 'search' ? 'Search' : 'Scrape';
-                  
-                  return (
-                    <div key={tool.toolCallId} className="group flex items-center gap-2 text-xs font-mono p-2 rounded-md bg-gray-50 dark:bg-[#0d1117] border border-gray-100 dark:border-[#30363d]">
-                      <div className={`w-2 h-2 rounded-full ${isDone ? 'bg-green-500' : 'bg-yellow-500 animate-pulse'}`} />
-                      <span className="font-bold text-gray-500 dark:text-gray-400 uppercase">{toolName}:</span>
-                      <span className="truncate max-w-[180px] text-gray-600 dark:text-gray-300">
-                        {JSON.stringify(tool.args)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            {m.parts ? m.parts.map((part, index) => {
 
-            <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-300 dark:prose-invert leading-relaxed">
-              {m.content}
-            </div>
+              if (part.type === 'text') {
+                return (
+                  <div key={index} className="whitespace-pre-wrap">
+                    {part.text}
+                  </div>
+                );
+              }
 
+              if (part.type === 'tool-invocation') {
+                return (
+                  <div
+                    key={index}
+                    className="my-2 p-2 bg-gray-50 border rounded text-xs font-mono flex items-center gap-2"
+                  >
+                    <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                    <span className="font-bold uppercase">{part.toolCallId}</span>
+
+                    <span className="truncate max-w-50 text-gray-500">
+                      {JSON.stringify(part.input)}
+                    </span>
+                  </div>
+                );
+              }
+
+              return null;
+            }) : (
+              <div>{m.parts}</div>
+              )}
           </div>
         </div>
       ))}
-      
-      {isLoading && messages.length > 0 && messages[messages.length - 1].role === 'user' && (
-        <div className="flex items-center gap-2 text-gray-400 text-xs font-mono ml-2">
-          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" />
-          <span>Thinking...</span>
-        </div>
-      )}
 
+      {isLoading && (
+        <div className="text-center text-sm opacity-50">Thinking…</div>
+      )}
+      
       <div ref={messagesEndRef} />
     </div>
   );
