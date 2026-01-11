@@ -7,7 +7,7 @@ export const searchSchema = z.object({
 });
 
 export const scrapeSchema = z.object({
-	url: z
+	url: z.string()
 		.url("Must be a valid URL")
 		.describe("The specific URL to read content from."),
 });

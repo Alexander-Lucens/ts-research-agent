@@ -7,7 +7,7 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
 	const { messages } = await req.json();
 
-	const result = streamText({
+	const result = await streamText({
 		model: google('gemini-2.5-flash'),
 		messages,
 		tools: {
@@ -33,8 +33,11 @@ export async function POST(req: Request) {
 			- Start with a strict "Executive Summary".
 			- End with a "References" list.
 			Now, take a deep breath and start researching.`,
-		// abortSignal: req.signal,
 	});
 
-	return result.toUIMessageStreamResponse();
+	return result.toDataStreamResponse({
+		headers: {
+			'Content-Type': 'text/plain; charset=utf-8',
+		},
+	});
 }

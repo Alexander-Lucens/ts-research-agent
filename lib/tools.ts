@@ -2,24 +2,11 @@ import { tool } from 'ai';
 import * as cheerio from 'cheerio';
 import { z } from 'zod';
 import { scrapeSchema, searchSchema } from './schemas';
-import { Url } from 'next/dist/shared/lib/router/router';
-
-/**
- * For more flexability could be changet to list of avalible browsers
- * with format:
- * type class Browser {
- * 	name: string,
- * 	url: string,
- * ...
- * }
- * and could be done the same for AI API as well
- */
 
 export const scrapeTool = tool({
 	description: "Read the content of a specific URL. Use this read articles, documentation, or search results.",
 	parameters: scrapeSchema,
-	// @ts-expect-error - ai library expects execute function signature without explicit typing
-	execute: async ({ url }: z.infer<typeof scrapeSchema>) => {
+	execute: async ({ url }: { url: string }) => {
 		console.log(`Reading: ${url}`);
 		try {
 			const response = await fetch(url, {
@@ -50,8 +37,7 @@ export const scrapeTool = tool({
 export const searchTool = tool({
 	description: "Search the web for information. Use this to find up-to-date facts, news, or urls to scrape.",
 	parameters: searchSchema,
-	// @ts-expect-error - ai library expects execute function signature without explicit typing
-	execute: async ({ query }) => {
+	execute: async ({ query }: { query: string }) => {
 		console.log(`Tools Searching: ${query}`);
 		const apiKey = process.env.BRAVE_API_KEY;
 
@@ -74,9 +60,9 @@ export const searchTool = tool({
 
 			const data = await response.json();
 
-			const result = data.web?.results?.map((r: { title: string, url: Url, description: string }) =>
+			const result = data.web?.results?.map((r: { title: string, url: string, description: string }) =>
 				`Title: ${r.title}\nURL: ${r.url}\nDescription: ${r.description}`
-			).join('   \n');
+			).join('\n\n');
 
 			return result || "No results found.";
 		} catch (e) {

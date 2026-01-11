@@ -20,13 +20,31 @@ async function testAgent() {
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
+    let buffer = '';
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
       
-      const chunk = decoder.decode(value);
-      process.stdout.write(chunk); 
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (line.startsWith('0:')) {
+          // Text chunk
+          const text = JSON.parse(line.slice(2));
+          process.stdout.write(text);
+        } else if (line.startsWith('9:')) {
+          // Tool call
+          const toolCall = JSON.parse(line.slice(2));
+          console.log(`\n[Tool: ${toolCall.toolName}]`);
+        } else if (line.startsWith('a:')) {
+          // Tool result
+          const toolResult = JSON.parse(line.slice(2));
+          console.log(`[Result received]`);
+        }
+      }
     }
 
     console.log("\n\n🎉 Stream finished.");
